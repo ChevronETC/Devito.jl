@@ -86,7 +86,7 @@ export OMPI_CXX="g++"
 ```
 
 ## Unit testing
-Run `Pkg.test` from a project that uses a shared conda environment (see [CondaPkg notes](#condapkg-notes)) and has MPI.jl set up as described in [MPI notes](#mpi-notes); otherwise, the tests stop with an error.  Conda's `mpicc` calls a conda compiler that is not installed, so point it at your system compilers.  Also use CondaPkg's offline mode: otherwise each `Pkg.test` run repeats the conda and pip installs, and although these normally download nothing, pip always rebuilds packages installed from a local folder, such as devitopro, which can take many minutes:
+Run `Pkg.test` from a project that uses a shared conda environment (see [CondaPkg notes](#condapkg-notes)) and has MPI.jl set up as described in [MPI notes](#mpi-notes); otherwise, the tests stop with an error.  Further, ensure you ahve done `]dev Devito DevitoOpen` (or `]dev Devito DevitoPro`) since the tests rely on having a *dev'd* version of the packages.  Conda's `mpicc` calls a conda compiler that is not installed, so point it at your system compilers.  Also use CondaPkg's offline mode: otherwise each `Pkg.test` run repeats the conda and pip installs, and although these normally download nothing, pip always rebuilds packages installed from a local folder, such as devitopro, which can take many minutes:
 ```julia
 using Pkg
 withenv("OMPI_CC" => "gcc", "OMPI_CXX" => "g++", "JULIA_CONDAPKG_OFFLINE" => "yes") do
