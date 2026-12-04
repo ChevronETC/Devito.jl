@@ -94,8 +94,8 @@ function __init__()
         pycopy!(utils, pyimport("src"))
 
     catch e
+        @warn "Unable to pyimport one or more Python modules.  If Devito was added to an existing environment package, then resolution may have not triggered: try running `using CondaPkg; CondaPkg.resolve(force=true)` to force a resolve"
         if get(ENV, "JULIA_REGISTRYCI_AUTOMERGE", "false") == "true"
-            @warn "unable to pyimport"
         else
             throw(e)
         end
