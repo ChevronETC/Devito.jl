@@ -30,15 +30,17 @@ Devito.jl uses PythonCall.jl for Julia/Python interoperability.  In addition, it
 For the installation of open-source Devito, do:
 ```julia
 using Pkg; Pkg.add(["Devito", "DevitoOpen"])
+using Devito
 ```
-Please note that this will install a conda environment in the active Julia project.
+Please note that this will install a conda environment in the active Julia project.  The `using Devito` line should resolve (i.e. install) the conda/pip packages.  If it doesn't, then you can do `using CondaPkg; CondaPkg.resolve(force=true)`.
 
 ### DevitoPro
 For the installation of pro Devito on Linux, you will first need a copy of the Python devito-pro repository, including its submodules (`git clone --recurse-submodules`), cloned to `/opt/devitopro`.  That folder will need both read and write permissions for the user that is installing DevitoPro, because devitopro is built inside it.  Once that is in place, do:
 ```julia
 using Pkg; Pkg.add(["Devito", "DevitoPro"])
+using Devito
 ```
-As with `DevitoOpen`, this will install a conda environment in the active Julia project.  Please note that the same Julia project or conda environment cannot contain both `DevitoPro` and `DevitoOpen`.
+As with `DevitoOpen`, this will install a conda environment in the active Julia project, and if `using Devito` fails, then you can do `using CondaPkg; CondaPkg.resolve(force=true)` to force the resolve of the environment.  Please note that the same Julia project or conda environment cannot contain both `DevitoPro` and `DevitoOpen`.
 
 If you subsequently update the contents of `/opt/devitopro`, then you will need to force a resolve for the project in a fresh Julia session:
 ```julia
