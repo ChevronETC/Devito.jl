@@ -26,6 +26,16 @@ configuration!("platform", "cpu64")
     @test c["log-level"] == "DEBUG"
 end
 
+@testset "python_environment! and python_environment" begin
+    os = pyimport("os")
+    python_environment!("DEVITOJL_PYENV_TEST", 1)
+    @test os.environ.get("DEVITOJL_PYENV_TEST") == "1"
+    @test ENV["DEVITOJL_PYENV_TEST"] == "1"
+    @test python_environment("DEVITOJL_PYENV_TEST") == "1"
+    @test python_environment()["DEVITOJL_PYENV_TEST"] == "1"
+    os.environ.pop("DEVITOJL_PYENV_TEST")
+end
+
 @testset "Grid, n=$n, T=$T" for (n,ex,ori) in ( ( (4,5),(40.0,50.0), (10.0,-10.0) ), ( (4,5,6),(40.0,50.0,60.0),(10.0,0.0,-10.0) ) ), T in (Float32, Float64)
     grid = Grid(shape = n, extent=ex, origin=ori, dtype = T)
     @test size(grid) == n

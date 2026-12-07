@@ -26,6 +26,7 @@ Base.convert(::Type{Py}, x) = Py(x)
 
 const numpy = pynew()
 const sympy = pynew()
+const os = pynew()
 const devito = pynew()
 const differentiable = pynew()
 const devitopro = pynew()
@@ -67,6 +68,7 @@ function __init__()
     try
         pycopy!(numpy, pyimport("numpy"))
         pycopy!(sympy, pyimport("sympy"))
+        pycopy!(os, pyimport("os"))
         pycopy!(devito, pyimport("devito"))
         pycopy!(differentiable, pyimport("devito.finite_differences.differentiable"))
         try
@@ -167,6 +169,48 @@ configuration(key) = devito.configuration.__getitem__(key)
 configuration() = devito.configuration
 
 switchconfig(;kw...) = devito.switchconfig(;kw...)
+
+"""
+    python_environment!(name, value)
+
+Set environment variable `name` to `string(value)` for both Julia (`ENV`) and
+Python (`os.environ`). Python copies the environment when it starts, so setting
+only `ENV` is invisible to Python code. Values devito has already read, such as
+its `configuration` (initialized at import), are not updated; use [`configuration!`](@ref).
+"""
+function python_environment!(name::AbstractString, value)
+    # Assigning to os.environ also calls putenv, which is what ENV reads.
+    os.environ[name] = string(value)
+    ENV[name] = string(value)
+    nothing
+end
+
+"""
+    python_environment([name])
+
+Get environment variable `name` from the python environment (`os.environ`).  If `name`
+is omitted, then returns a dictionary corresponding to the environment.
+"""
+python_environment(name::AbstractString) = pyconvert(String, os.environ[name])
+python_environment() = pyconvert(Dict{String,String}, os.environ)
+
+"""
+    mpi_is_initialized_for_decoupler()
+
+return `true` if MPI is initialized or `false` otherwise.  It will be initialized as a side-effect of turning
+the Devito decoupler on.
+"""
+mpi_is_initialized_for_decoupler() = pytruth(devito.MPI.Is_initialized())
+
+"""
+    mpi_initialize_for_decoupler()
+
+Initialize MPI the way turning the Devito decoupler on does, unless it is already initialized.
+Devito then finalizes MPI at exit.
+"""
+mpi_initialize_for_decoupler() = (devito.mpi.devito_mpi_init(); nothing)
+
+cleanup_decoupler() = devitopro.decoupler.decoupler.cleanup_decoupler()
 
 _reverse(argument::Tuple) = reverse(argument)
 _reverse(argument) = argument
@@ -2014,10 +2058,9 @@ function tuner_enabled(f, opname::AbstractString, outfile::AbstractString;
 end
 export tuner_enabled
 
-
 export Buffer, Constant, CoordSlowSparseFunction, Derivative, DevConj, DevImag, DevReal, DiscreteFunction, Grid
 export Function, SparseFunction, SparseTimeFunction, SubDomain, TimeFunction, apply
-export backward, ccode, configuration, configuration!, switchconfig, coordinates, coordinates_data
+export backward, ccode, configuration, configuration!, switchconfig, python_environment, python_environment!, coordinates, cleanup_decoupler, mpi_initialize_for_decoupler, mpi_is_initialized_for_decoupler, coordinates_data
 export data, data_allocated, data_with_halo, data_with_inhalo, dimension, dimensions
 export dx, dy, dz, evaluate, extent, forward, grid, halo, indexed, inject, interpolate
 export localindices, localindices_with_halo, localindices_with_inhalo, name
