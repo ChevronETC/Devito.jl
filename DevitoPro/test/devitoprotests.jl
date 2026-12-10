@@ -8,6 +8,11 @@ import PythonCall: pycopy!
 Base.:(==)(x::Py, y::Py) = pytruth(PythonCall.pyeq(x, y))
 Base.:(!=)(x::Py, y::Py) = !pytruth(PythonCall.pyeq(x, y))
 
+@testset "mpi_is_initialized_for_decoupler" begin
+    # runtests.jl also runs this file with DEVITO_DECOUPLER=1, which initializes MPI.
+    @test mpi_is_initialized_for_decoupler() === pytruth(configuration("decoupler"))
+end
+
 @testset "ABox Expanding Source" begin
     g = Grid(shape=(8,8), extent=(7.0,7.0))
     nt = 3
