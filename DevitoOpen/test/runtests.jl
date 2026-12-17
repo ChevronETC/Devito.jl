@@ -22,6 +22,9 @@ for testscript in ("serialtests.jl", "gencodetests.jl", "csymbolicstests.jl", "c
     include(testscript)
 end
 
+@info "mpi initialization tests"
+run(`$(mpiexec()) -n 1 julia --project=$(Base.active_project()) --code-coverage $(joinpath(@__DIR__, "mpiinittests.jl"))`)
+
 @info "mpi tests with DEVITO_AUTOPADDING=0"
 withenv("DEVITO_AUTOPADDING" => "0") do
     run(`$(mpiexec()) -n 2 julia --project=$(Base.active_project()) --code-coverage $(joinpath(@__DIR__, "mpitests_2ranks.jl"))`)
